@@ -1,0 +1,8 @@
+/target/
+/data/
+.env
+.env.local
+.env.id
+*.log
+*.sqlite3*
+*.key

@@ -1,0 +1,10 @@
+# Optional ID management listener; combine only with compose.yaml.
+services:
+  id:
+    environment:
+      YCALL_ID_ADMIN_ENABLED: "true"
+      YCALL_ID_ADMIN_BIND: 0.0.0.0:3043
+      YCALL_ID_ADMIN_ORIGINS: ${YCALL_ID_ADMIN_ORIGINS:?Set the exact HTTP or HTTPS ID management origin}
+      YCALL_ID_ADMIN_SECURE_COOKIE: ${YCALL_ID_ADMIN_SECURE_COOKIE:-auto}
+    ports:
+      - "${YCALL_ID_ADMIN_PUBLISH_IP:-127.0.0.1}:${YCALL_ID_ADMIN_HTTP_PORT:-3043}:3043/tcp"

@@ -1,0 +1,44 @@
+# Independent ID process; no communication service or health dependency.
+services:
+  id:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ycall-id:local
+    restart: unless-stopped
+    init: true
+    user: "${YCALL_WEB_UID:-10001}:${YCALL_WEB_GID:-10001}"
+    environment:
+      YCALL_WEB_BIND: 0.0.0.0:3042
+      YCALL_ID_ADMIN_ENABLED: "false"
+      YCALL_WEB_DATABASE: ${YCALL_WEB_DATABASE:-/app/website-data/tsw.sqlite3}
+      YCALL_WEB_MASTER_KEY: ${YCALL_WEB_MASTER_KEY:-/app/website-data/master.key}
+      YCALL_WEB_ORIGINS: ${YCALL_WEB_ORIGINS:?Set exact website origins}
+      YCALL_WEB_SECURE_COOKIE: ${YCALL_WEB_SECURE_COOKIE:-auto}
+      YCALL_WEB_REGISTRATION: ${YCALL_WEB_REGISTRATION:-false}
+      YCALL_WEB_LOGIN_MAX_FAILURES: ${YCALL_WEB_LOGIN_MAX_FAILURES:-5}
+      YCALL_WEB_TRUSTED_PROXIES: ${YCALL_WEB_TRUSTED_PROXIES:-}
+    ports:
+      - "${YCALL_ID_PUBLISH_IP:-127.0.0.1}:${YCALL_ID_HTTP_PORT:-3042}:3042/tcp"
+    volumes:
+      - type: bind
+        source: ${YCALL_WEB_DATA_DIR:?Set the existing account directory with its original master key}
+        target: /app/website-data
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: "${YCALL_ID_CPUS:-1.0}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
